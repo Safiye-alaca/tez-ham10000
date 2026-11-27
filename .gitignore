@@ -1,0 +1,16 @@
+# Veri GitHub'a yüklenmez (büyük ve lisanslı)
+data/
+*.zip
+*.jpg
+*.png
+!results/**/*.png
+# Model ağırlıkları
+*.pt
+*.pth
+checkpoints/
+# Python / Jupyter
+__pycache__/
+.ipynb_checkpoints/
+# Gizli anahtarlar
+kaggle.json
+.env
