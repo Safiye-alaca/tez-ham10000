@@ -73,3 +73,60 @@ Grafik: results/resnet50/kayip_grafigi.png
 - En iyi modeli doğrulama kaybı yerine dengeli doğruluğa göre seçmek düşünülecek.
 - Model listesi netleştirilecek (rapordaki DenseNet121/Swin-T ile plandaki
   ResNet50/EfficientNet-B0/ViT-B/16/Swin-T arasında karar).
+
+
+
+
+  ## Gün 8 – 1 ve 4 Aralık 2026: Değerlendirme ve kayıp fonksiyonu karşılaştırması
+
+**Değerlendirme fonksiyonu:** degerlendirme_raporu() yazıldı. Sınıf bazında
+duyarlılık, özgüllük, AUROC; ayrıca doğruluk, dengeli doğruluk, makro AUROC ve
+karışıklık matrisi. Kontrol: kayıtlı Gün 6 modeli 0,819 / 0,674 verdi (birebir aynı).
+Notebook: notebooks/gun08_degerlendirme.ipynb
+
+**Deney:** Üç kayıp fonksiyonu, ResNet50. Hepsi ImageNet'ten taze başladı,
+seed 42, AdamW lr 1e-4. Ağırlıklı ve focal'da: en fazla 15 epoch, sabır 4,
+en iyi model dengeli doğruluğa göre.
+- Ağırlıksız CrossEntropy (Gün 6, referans)
+- Ağırlıklı CrossEntropy: ağırlık = toplam ÷ (7 × sınıf sayısı). 7. epoch'ta durdu, en iyi epoch 3.
+- Focal loss (γ = 2, sınıf ağırlığı yok): 9. epoch'ta durdu, en iyi epoch 5.
+
+**Sonuçlar (doğrulama seti):**
+
+| Sınıf | Ağırlıksız | Ağırlıklı | Focal |
+|---|:-:|:-:|:-:|
+| akiec | %54 | %63 | %65 |
+| bcc | %61 | %70 | %80 |
+| bkl | %77 | %77 | %75 |
+| df | %50 | %86 | %50 |
+| **mel** | **%61** | **%66** | **%50** |
+| nv | %90 | %68 | %89 |
+| vasc | %79 | %95 | %95 |
+
+| | Ağırlıksız | Ağırlıklı | Focal |
+|---|:-:|:-:|:-:|
+| Doğruluk | %82 | %69 | %82 |
+| Dengeli doğruluk | %67 | %75 | %72 |
+| Makro AUROC | 0,97 | 0,94 | 0,96 |
+| Melanomu "nv" sanma | 31 | 9 | 38 |
+| nv'yi "melanom" sanma | 62 | 196 | 58 |
+
+**Bulgular:**
+1. Ağırlıksız modelde AUROC yüksek, duyarlılık düşük → model ayırt edebiliyor
+   ama kararları nv'ye kayıyor (sınıf dengesizliği).
+2. Ağırlıklı kayıp: melanom kaçırma 31 → 9, ama yanlış alarm 62 → 196 ve
+   doğruluk −13 puan. Ağırlıklar fazla sert. AUROC artmadı → yeni bilgi değil,
+   karar dengesi değişti.
+3. Focal loss: doğruluk korundu, yanlış alarm en az (58), ama melanom duyarlılığı
+   %50'ye düştü (en kötü). Olası sebep: mel–nv karışık bölgesinde zor nv'ler
+   sayıca çok fazla.
+4. Dengeli doğruluk tek başına yanıltıcı: focal'da bcc/vasc/akiec artışı
+   melanomdaki düşüşü gizledi. Melanom duyarlılığı ayrıca raporlanacak.
+5. Ağırlıklar nadirliğe göre verildi, tehlikeye göre değil → tartışmada yazılacak.
+
+**Karar:** Sonraki modeller ağırlıklı CrossEntropy ile eğitilecek
+(melanom duyarlılığı + dengeli doğruluk öncelikli). Yanlış alarm için ileride
+yumuşak ağırlık veya eşik ayarı denenebilir.
+
+**Not:** 4 Aralık'ta Colab ilk başta GPU vermedi (cihaz: cpu). "Çalışma zamanının
+bağlantısını kes ve sil" ile çözüldü. Eğitim hücresine GPU kontrolü (assert) eklendi.
