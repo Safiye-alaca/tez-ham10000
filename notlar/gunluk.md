@@ -130,3 +130,37 @@ yumuşak ağırlık veya eşik ayarı denenebilir.
 
 **Not:** 4 Aralık'ta Colab ilk başta GPU vermedi (cihaz: cpu). "Çalışma zamanının
 bağlantısını kes ve sil" ile çözüldü. Eğitim hücresine GPU kontrolü (assert) eklendi.
+
+
+
+## Gün 9 – 6 ve 8 Aralık 2026: EfficientNet-B0
+
+**Ne yapıldı:** EfficientNet-B0 (ImageNet) → model.classifier[1] = Linear(1280, 7).
+Ağırlıklı CrossEntropy, AdamW lr 1e-4, seed 42, en fazla 15 epoch, sabır 4,
+en iyi model dengeli doğruluğa göre. Ortalama epoch süresi 95 sn (ResNet50 ~117 sn).
+Notebook: notebooks/gun09_efficientnet.ipynb
+Not: İlk denemede Colab bağlantısı 2. epoch'ta koptu; notebook sadeleştirildi
+(gereksiz hücreler silindi, "Öncekileri çalıştır" ile hazırlık).
+
+**Sonuç (doğrulama, ikisi de ağırlıklı kayıp):**
+
+| | ResNet50 | EfficientNet-B0 |
+|---|:-:|:-:|
+| Doğruluk | %69 | %79 |
+| Dengeli doğruluk | %75 | %78 |
+| Makro AUROC | 0,94 | 0,96 |
+| Melanom duyarlılığı | %66 | %64 |
+| Melanomu "nv" sanma | 9 | 21 |
+| Melanomu iyi huylu sanma (nv+bkl+df+vasc) | 39 | 44 |
+| nv'yi "melanom" sanma | 196 | 104 |
+
+**Bulgular:**
+1. 6 kat küçük EfficientNet-B0; doğruluk, dengeli doğruluk ve AUROC'ta
+   ResNet50'yi geçti, yanlış alarmı yarıya indirdi.
+2. En büyük kazanç bcc'de (%70 → %88). df'deki düşüş sadece 1 resim.
+3. Melanom duyarlılığı benzer (%66 / %64). "Mel → nv" 9'dan 21'e çıktı, ama
+   bütün iyi huylu sınıflara giden melanomlar sayılınca fark küçük (39 / 44).
+4. Yeni ölçü: "melanomu iyi huylu sanma" (mel → nv, bkl, df, vasc). Mel → bcc/akiec
+   de hata ama hasta yine biyopsiye gider; asıl tehlikeli olan iyi huylu sanmak.
+5. Hipotez: az veride küçük model daha az ezberliyor. Tek seed → 3. haftada
+   ek seed'lerle doğrulanacak.
