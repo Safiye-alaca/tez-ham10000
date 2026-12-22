@@ -1,0 +1,6 @@
+model,dogruluk,dengeli_dogruluk,makro_AUROC,mel_duyarlilik,mel_iyi_huylu_sanma,nv_mel_sanma
+ResNet50 ağırlıksız,0.819,0.674,0.966,0.611,55,62
+ResNet50 ağırlıklı,0.69,0.747,0.942,0.656,39,196
+ResNet50 focal,0.817,0.718,0.955,0.497,65,58
+EfficientNet-B0 ağırlıklı,0.785,0.778,0.955,0.637,44,104
+ViT-B/16 ağırlıklı,0.81,0.791,0.96,0.599,49,65
