@@ -141,9 +141,3 @@ Bu proje, Dumlupınar Üniversitesi Bilgisayar Mühendisliği bitirme tezimdir. 
 ## Reference
 
 Tschandl, P., Rosendahl, C. & Kittler, H. *The HAM10000 dataset, a large collection of multi-source dermatoscopic images of common pigmented skin lesions.* Scientific Data 5, 180161 (2018). [doi:10.1038/sdata.2018.161](https://doi.org/10.1038/sdata.2018.161)
-
-## Contact
-
-**Safiye Alaca**, final-year Computer Engineering student
-
-[LinkedIn](https://www.linkedin.com/in/safiyealaca/) • [GitHub](https://github.com/Safiye-alaca)
